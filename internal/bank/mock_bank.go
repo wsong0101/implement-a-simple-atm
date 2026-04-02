@@ -15,13 +15,13 @@ type MockBank struct {
 }
 
 type MockCard struct {
-	number string
-	pin string
-	accounts map[string]([]*MockAccount)
+	number   string
+	pin      string
+	accounts []*MockAccount
 }
 
 type MockAccount struct {
-	id string
+	id      string
 	balance int
 }
 
@@ -39,8 +39,8 @@ func NewMockBank() *MockBank {
 	}
 
 	cards["card_num_1"] = &MockCard{
-		id:       "card_num_1",
-		pin: "1234",
+		number:   "card_num_1",
+		pin:      "1234",
 		accounts: []*MockAccount{accounts["account_num_1"], accounts["account_num_2"]},
 	}
 
@@ -64,7 +64,15 @@ func (b *MockBank) GetAccounts(ctx context.Context, token string, cardNum string
 	if _, ok := b.cards[cardNum]; !ok {
 		return nil, errors.New("card not found")
 	}
-	return b.cards[cardNum].Accounts, nil
+
+	accounts := make([]*share.Account, 0)
+	for _, account := range b.cards[cardNum].accounts {
+		accounts = append(accounts, &share.Account{
+			ID: account.id,
+		})
+	}
+
+	return accounts, nil
 }
 
 func (b *MockBank) GetBalance(ctx context.Context, token string, accountId string) (int, error) {
