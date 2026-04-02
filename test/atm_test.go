@@ -1,9 +1,8 @@
 package test
 
 import (
-	"testing"
-
 	"simple-atm/internal/atm"
+	"testing"
 
 	"github.com/stretchr/testify/assert"
 )

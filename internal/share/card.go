@@ -1,5 +1,6 @@
 package share
 
 type Card struct {
-	Number string
+	Number   string
+	Accounts []*Account
 }
