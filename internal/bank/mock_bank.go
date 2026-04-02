@@ -29,19 +29,19 @@ func NewMockBank() *MockBank {
 	cards := make(map[string]*MockCard)
 	accounts := make(map[string]*MockAccount)
 
-	accounts["account_num_1"] = &MockAccount{
-		id:      "account_num_1",
+	accounts["account_id_1"] = &MockAccount{
+		id:      "account_id_1",
 		balance: 1000,
 	}
-	accounts["account_num_2"] = &MockAccount{
-		id:      "account_num_2",
+	accounts["account_id_2"] = &MockAccount{
+		id:      "account_id_2",
 		balance: 2000,
 	}
 
 	cards["card_num_1"] = &MockCard{
 		number:   "card_num_1",
 		pin:      "1234",
-		accounts: []*MockAccount{accounts["account_num_1"], accounts["account_num_2"]},
+		accounts: []*MockAccount{accounts["account_id_1"], accounts["account_id_2"]},
 	}
 
 	return &MockBank{
