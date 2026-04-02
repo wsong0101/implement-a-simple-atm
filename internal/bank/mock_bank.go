@@ -43,17 +43,20 @@ func NewMockBank() *MockBank {
 	}
 }
 
-func (b *MockBank) VerifyPin(ctx context.Context, card *share.Card, pin string) (bool, error) {
+func (b *MockBank) VerifyPin(ctx context.Context, card *share.Card, pin string) (string, error) {
 	if card == nil {
-		return false, errors.New("card is nil")
+		return "", errors.New("card is nil")
 	}
 	if _, ok := b.cards[card.Number]; !ok {
-		return false, errors.New("card not found")
+		return "", errors.New("card not found")
 	}
-	return b.pins[card.Number] == pin, nil
+	if b.pins[card.Number] != pin {
+		return "", errors.New("invalid pin")
+	}
+	return "session_token_1", nil
 }
 
-func (b *MockBank) GetAccounts(ctx context.Context, card *share.Card) ([]*share.Account, error) {
+func (b *MockBank) GetAccounts(ctx context.Context, token string, card *share.Card) ([]*share.Account, error) {
 	if card == nil {
 		return nil, errors.New("card is nil")
 	}
@@ -63,7 +66,7 @@ func (b *MockBank) GetAccounts(ctx context.Context, card *share.Card) ([]*share.
 	return b.cards[card.Number].Accounts, nil
 }
 
-func (b *MockBank) GetBalance(ctx context.Context, account *share.Account) (int, error) {
+func (b *MockBank) GetBalance(ctx context.Context, token string, account *share.Account) (int, error) {
 	if account == nil {
 		return 0, errors.New("account is nil")
 	}
@@ -73,7 +76,7 @@ func (b *MockBank) GetBalance(ctx context.Context, account *share.Account) (int,
 	return account.Balance, nil
 }
 
-func (b *MockBank) Withdraw(ctx context.Context, account *share.Account, amount int) (int, error) {
+func (b *MockBank) Withdraw(ctx context.Context, token string, account *share.Account, amount int) (int, error) {
 	if account == nil {
 		return 0, errors.New("account is nil")
 	}
@@ -87,7 +90,7 @@ func (b *MockBank) Withdraw(ctx context.Context, account *share.Account, amount 
 	return account.Balance, nil
 }
 
-func (b *MockBank) Deposit(ctx context.Context, account *share.Account, amount int) (int, error) {
+func (b *MockBank) Deposit(ctx context.Context, token string, account *share.Account, amount int) (int, error) {
 	if account == nil {
 		return 0, errors.New("account is nil")
 	}
