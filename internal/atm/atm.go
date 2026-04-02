@@ -3,6 +3,7 @@ package atm
 import (
 	"context"
 	"simple-atm/internal/bank"
+	"simple-atm/internal/cashbin"
 	"simple-atm/internal/interfaces"
 	"simple-atm/internal/share"
 )
@@ -11,15 +12,18 @@ type ATM struct {
 	state   State
 	bank    interfaces.Bank
 	session *Session
+	cashbin interfaces.CashBin
 }
 
 func NewATM() *ATM {
-	// TODO: replace mock bank with real bank
+	// TODO: replace mock bank and mock cashbin with real impls
 	bank := bank.NewMockBank()
+	cashbin := cashbin.NewMockCashBin()
 
 	return &ATM{
-		state: StateIdle,
-		bank:  bank,
+		state:   StateIdle,
+		bank:    bank,
+		cashbin: cashbin,
 	}
 }
 
@@ -98,8 +102,18 @@ func (a *ATM) Withdraw(amount int) error {
 		return ErrInvalidState
 	}
 
+	if !a.cashbin.CanDispense(amount) {
+		return ErrInsufficientCash
+	}
+
 	_, err := a.bank.Withdraw(context.Background(), a.session.Token, a.session.SelectedAccount.ID, amount)
 	if err != nil {
+		return err
+	}
+
+	// dispense cash
+	if err := a.cashbin.Dispense(amount); err != nil {
+		// TODO: rollback bank transaction
 		return err
 	}
 
@@ -111,8 +125,14 @@ func (a *ATM) Deposit(amount int) error {
 		return ErrInvalidState
 	}
 
+	// deposit cash
+	if err := a.cashbin.Deposit(amount); err != nil {
+		return err
+	}
+
 	_, err := a.bank.Deposit(context.Background(), a.session.Token, a.session.SelectedAccount.ID, amount)
 	if err != nil {
+		// TODO: rollback cashbin transaction
 		return err
 	}
 
